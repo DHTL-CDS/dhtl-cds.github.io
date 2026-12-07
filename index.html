@@ -54,7 +54,7 @@ const lay=async(db,k)=>{const d=await mo(db);const v=await new Promise(ok=>{cons
 const giai=async(k,buf)=>crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12));
 const khoa=raw=>crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
 // xoá khoá của MỌI dự án trên miền này (CSDL *_khoa có kho 'k') + báo các service worker
-async function xoaHet(){
+const xoaHet=async()=>{
   let ds=[];try{ds=(await indexedDB.databases()).map(x=>x.name).filter(n=>/_khoa$/.test(n||''))}catch(e){}
   const ghi=await lay(TC,'ds').catch(()=>null);if(ghi)ghi.forEach(x=>{if(!ds.includes(x.db))ds.push(x.db)});if(!ds.includes(TC))ds.push(TC);
   for(const n of ds){try{const d=await new Promise((ok,loi)=>{const r=indexedDB.open(n);r.onsuccess=()=>ok(r.result);r.onerror=()=>loi(r.error)});
@@ -62,7 +62,7 @@ async function xoaHet(){
   try{sessionStorage.clear()}catch(e){}
   try{for(const r of await navigator.serviceWorker.getRegistrations())[r.active,r.waiting,r.installing].forEach(w=>w&&w.postMessage('dang_xuat'))}catch(e){}
 }
-async function hienThe(ten,kThe,ds){
+const hienThe=async(ten,kThe,ds)=>{
   $('dn').hidden=true;$('ds').hidden=false;$('ten').textContent=ten;const L=$('luoi');L.textContent='';
   const goc=new Uint8Array(await (await fetch('du_an.json',{cache:'no-cache'})).json().then(j=>b64(j.c)));
   const tat=JSON.parse(dec.decode(await giai(kThe,goc)));let n=0;
@@ -77,7 +77,7 @@ async function hienThe(ten,kThe,ds){
   if(!n)L.innerHTML='<div class="trong">Tài khoản chưa được gán dự án nào.</div>';
 }
 // khôi phục phiên (Ghi nhớ, hoặc cùng thẻ trình duyệt)
-async function khoiPhuc(){
+const khoiPhuc=async()=>{
   const ten=await lay(TC,'ten'),kThe=await lay(TC,'the'),ghi=await lay(TC,'ds'),nho=await lay(TC,'nho');
   if(!ten||!kThe||!ghi)return false;if(!nho&&!sessionStorage.getItem(PH))return false;
   const ds=[];for(const x of ghi){const k=await lay(x.db,'noi_dung');if(k){ds.push({ma:x.ma,k});if(nho)await dat(x.db,'nho',1);sessionStorage.setItem(x.phien,'1')}}
