@@ -58,10 +58,19 @@ const xoaHet=async()=>{
   let ds=[];try{ds=(await indexedDB.databases()).map(x=>x.name).filter(n=>/_khoa$/.test(n||''))}catch(e){}
   const ghi=await lay(TC,'ds').catch(()=>null);if(ghi)ghi.forEach(x=>{if(!ds.includes(x.db))ds.push(x.db)});if(!ds.includes(TC))ds.push(TC);
   for(const n of ds){try{const d=await new Promise((ok,loi)=>{const r=indexedDB.open(n);r.onsuccess=()=>ok(r.result);r.onerror=()=>loi(r.error)});
-    if(d.objectStoreNames.contains('k'))await new Promise(ok=>{const t=d.transaction('k','readwrite'),s=t.objectStore('k');['noi_dung','nho','the','ds','ten'].forEach(k=>s.delete(k));t.oncomplete=ok;t.onerror=ok});d.close()}catch(e){}}
+    if(d.objectStoreNames.contains('k'))await new Promise(ok=>{const t=d.transaction('k','readwrite'),s=t.objectStore('k');['noi_dung','nho','the','ds','ten'].forEach(k=>s.delete(k));const r=s.getAllKeys();r.onsuccess=()=>r.result.forEach(k=>{if(/^k_/.test(String(k)))s.delete(k)});t.oncomplete=ok;t.onerror=ok});d.close()}catch(e){}}
   try{sessionStorage.clear()}catch(e){}
   try{for(const r of await navigator.serviceWorker.getRegistrations())[r.active,r.waiting,r.installing].forEach(w=>w&&w.postMessage('dang_xuat'))}catch(e){}
 }
+// v14d: trang chủ giữ bản riêng khoá nội dung mỗi dự án (tc_khoa/k_<ma>); dự án tự xoá khoá của nó (đăng xuất trong app,
+// mở ở thẻ trình duyệt mới không có cờ phiên) thì nạp lại từ đây: noi_dung (nếu mất) + nho theo trang chủ + cờ phiên.
+const napDuAn=async(x,k,nho)=>{if(!await lay(x.db,'noi_dung'))await dat(x.db,'noi_dung',k);await dat(x.db,'nho',nho?1:null);try{sessionStorage.setItem(x.phien,'1')}catch(e){}};
+const moDuAn=(T,k)=>async ev=>{
+  if(ev.type==='auxclick'?ev.button!==1:ev.button!==0)return;ev.preventDefault();
+  const moi=ev.type==='auxclick'||ev.ctrlKey||ev.metaKey||ev.shiftKey;
+  try{await napDuAn(T,k,await lay(TC,'nho'))}catch(e){}
+  // thẻ mới mở bằng window.open (có opener) nhận bản sao sessionStorage ⇒ có cờ phiên; bị chặn thì mở trong thẻ này
+  if(moi&&window.open(T.url,'_blank'))return;location.assign(T.url)};
 const hienThe=async(ten,kThe,ds)=>{
   $('dn').hidden=true;$('ds').hidden=false;$('ten').textContent=ten;const L=$('luoi');L.textContent='';
   const goc=new Uint8Array(await (await fetch('du_an.json',{cache:'no-cache'})).json().then(j=>b64(j.c)));
@@ -70,7 +79,7 @@ const hienThe=async(ten,kThe,ds)=>{
     const a=document.createElement('article');a.className='the';
     a.innerHTML='<div class="anh"><img alt=""></div><div class="chu"><h2></h2><div class="noi"></div><p></p><div class="cuoi"><span class="ngay"></span><a class="nut">Mở dự án</a></div></div>';
     a.querySelector('h2').textContent=T.ten;a.querySelector('.noi').textContent=T.dia_diem;a.querySelector('p').textContent=T.mo_ta;a.querySelector('.ngay').textContent=T.ngay;
-    const nut=a.querySelector('.nut');nut.href=T.url;nut.addEventListener('click',()=>{try{sessionStorage.setItem(T.phien,'1')}catch(er){}});
+    const nut=a.querySelector('.nut');nut.href=T.url;const h=moDuAn(T,x.k);nut.addEventListener('click',h);nut.addEventListener('auxclick',h);
     L.appendChild(a);n++;
     fetch(T.anh).then(r=>r.arrayBuffer()).then(b=>giai(x.k,new Uint8Array(b))).then(r=>{a.querySelector('img').src=URL.createObjectURL(new Blob([r],{type:'image/webp'}))}).catch(()=>{});
   }
@@ -80,7 +89,9 @@ const hienThe=async(ten,kThe,ds)=>{
 const khoiPhuc=async()=>{
   const ten=await lay(TC,'ten'),kThe=await lay(TC,'the'),ghi=await lay(TC,'ds'),nho=await lay(TC,'nho');
   if(!ten||!kThe||!ghi)return false;if(!nho&&!sessionStorage.getItem(PH))return false;
-  const ds=[];for(const x of ghi){const k=await lay(x.db,'noi_dung');if(k){ds.push({ma:x.ma,k});if(nho)await dat(x.db,'nho',1);sessionStorage.setItem(x.phien,'1')}}
+  // dựng thẻ theo danh sách dự án của tài khoản; khoá lấy từ k_<ma> (phiên trước v14d: lấy từ CSDL dự án rồi giữ lại bản riêng)
+  const ds=[];for(const x of ghi){let k=await lay(TC,'k_'+x.ma);if(!k){k=await lay(x.db,'noi_dung');if(k)await dat(TC,'k_'+x.ma,k)}
+    if(!k)continue;await napDuAn(x,k,nho);ds.push({ma:x.ma,k})}
   if(!ds.length)return false;await hienThe(ten,kThe,ds);return true;
 }
 (async()=>{
@@ -101,7 +112,7 @@ $('f').onsubmit=async ev=>{ev.preventDefault();$('loi').textContent='';$('nut').
     const tat=JSON.parse(dec.decode(await giai(kThe,goc))),ds=[],ghi=[];
     for(const x of tai.du_an){const k=await khoa(b64(x.khoa_noi_dung)),e=tat.find(y=>y.ma===x.ma);if(!e)continue;
       const T=JSON.parse(dec.decode(await giai(k,b64(e.c))));
-      await dat(T.db,'noi_dung',k);await dat(T.db,'nho',nho?1:null);sessionStorage.setItem(T.phien,'1');ds.push({ma:x.ma,k});ghi.push({ma:x.ma,db:T.db,phien:T.phien})}
+      await dat(T.db,'noi_dung',k);await dat(T.db,'nho',nho?1:null);await dat(TC,'k_'+x.ma,k);sessionStorage.setItem(T.phien,'1');ds.push({ma:x.ma,k});ghi.push({ma:x.ma,db:T.db,phien:T.phien})}
     tai.du_an.forEach(x=>{x.khoa_noi_dung=''});tai.the_du_an='';
     await dat(TC,'ten',tai.ten);await dat(TC,'the',kThe);await dat(TC,'ds',ghi);await dat(TC,'nho',nho?1:null);sessionStorage.setItem(PH,'1');$('mk').value='';
     await hienThe(tai.ten,kThe,ds);
