@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Cổng Digital Twin các dự án</title>
+<link rel="icon" href="logo.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{font:15px "Segoe UI",system-ui,sans-serif;color:#e7eef6;background:radial-gradient(1400px 800px at 75% 10%,#18363a 0%,#0b1620 55%,#070d13 100%) fixed}
+[hidden]{display:none!important}
+#dn{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.the-dn{width:min(420px,94vw);background:rgba(12,20,30,.92);border:1px solid #24384c;border-radius:16px;padding:30px 30px 24px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.dau{display:flex;gap:14px;align-items:center;margin-bottom:22px}.dau img{width:64px;height:64px;border-radius:50%;background:#fff;padding:3px;object-fit:contain}
+h1{font-size:20px;line-height:1.3;margin:0;font-weight:600}h1 small{display:block;font-size:13px;color:#8ea3b6;font-weight:400;margin-top:3px}
+label{display:block;font-size:12.5px;color:#9fb4c8;margin:12px 0 5px}input[type=text],input[type=password]{width:100%;padding:10px 12px;border-radius:9px;border:1px solid #2a3d50;background:#0f1b26;color:#e7eef6;font-size:15px;outline:none}
+input:focus{border-color:#3fd0b0}.ghi{display:flex;align-items:center;gap:7px;margin:14px 0 4px;font-size:13px;color:#b9c7d4}
+button,.nut{display:inline-block;border:0;border-radius:9px;background:#1f9e86;color:#fff;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;text-align:center}
+#nut{width:100%;margin-top:16px;padding:11px}button:disabled{opacity:.6;cursor:wait}.loi{min-height:20px;margin-top:10px;font-size:13px;color:#ff8a7a}
+#ds{min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(14px,3vw,40px);border-bottom:1px solid #1d2f40;background:rgba(7,13,19,.6);position:sticky;top:0;backdrop-filter:blur(6px);z-index:2}
+header .trai{display:flex;align-items:center;gap:10px;min-width:0}header img{width:36px;height:36px;border-radius:50%;background:#fff;padding:2px}header b{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .phai{display:flex;align-items:center;gap:12px;font-size:13.5px;color:#b9c7d4;white-space:nowrap}header .phai a{color:#e7eef6;background:#20374b;padding:6px 12px;border-radius:8px;text-decoration:none}
+header .phai a:hover{background:#2b4a63}
+main{flex:1;width:100%;max-width:1600px;margin:0 auto;padding:clamp(14px,2.2vw,36px) clamp(14px,3vw,40px)}
+.luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:clamp(16px,2vw,32px)}
+.the{display:flex;flex-direction:column;background:rgba(12,20,30,.9);border:1px solid #22364a;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.the .anh{position:relative;aspect-ratio:16/9;max-height:calc(100vh - 290px);min-height:170px;background:#0f1b26}.the .anh img{width:100%;height:100%;object-fit:cover;display:block}
+.the .chu{padding:14px 18px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.the h2{margin:0;font-size:18px;font-weight:600;line-height:1.3}.the .noi{font-size:13px;color:#8fc9bb}.the p{margin:0;font-size:13.5px;line-height:1.5;color:#b9c7d4;flex:1}
+.the .cuoi{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}.the .ngay{font-size:12.5px;color:#7f93a6}.the .nut{padding:8px 16px;font-size:14px}
+.trong{color:#9fb4c8;font-size:14px;padding:30px 0}
+@media (min-width:1800px){main{padding-top:48px}.luoi{gap:44px}}
+@media (max-width:600px){header b{font-size:14px}.the .anh{max-height:none}}
+</style></head><body>
+<section id="dn" hidden>
+<form class="the-dn" id="f" autocomplete="on">
+  <div class="dau"><img src="logo.png" alt="Trường Đại học Thủy lợi"><h1>Cổng Digital Twin các dự án<small>Trường Đại học Thủy lợi</small></h1></div>
+  <label for="tk">Tài khoản</label><input type="text" id="tk" name="username" autocomplete="username" required>
+  <label for="mk">Mật khẩu</label><input type="password" id="mk" name="password" autocomplete="current-password" required>
+  <label class="ghi"><input type="checkbox" id="nho"> Ghi nhớ trên máy này</label>
+  <button id="nut" type="submit">Đăng nhập</button>
+  <div class="loi" id="loi"></div>
+</form>
+</section>
+<section id="ds" hidden>
+<header><div class="trai"><img src="logo.png" alt=""><b>Cổng Digital Twin các dự án</b></div><div class="phai"><span id="ten"></span><a href="?thoat=1" id="thoat">Đăng xuất</a></div></header>
+<main><div class="luoi" id="luoi"></div></main>
+</section>
+<script>
+(()=>{'use strict';
+const $=i=>document.getElementById(i),enc=new TextEncoder(),dec=new TextDecoder(),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const TC='tc_khoa',PH='tc_phien',q=new URLSearchParams(location.search);
+// IndexedDB cùng cấu trúc với các dự án: CSDL <db> phiên bản 1, kho 'k', khoá 'noi_dung' (CryptoKey), 'nho'
+const mo=(db,tao=true)=>new Promise((ok,loi)=>{const r=indexedDB.open(db,1);r.onupgradeneeded=()=>{r.result.createObjectStore('k')};r.onsuccess=()=>ok(r.result);r.onerror=()=>loi(r.error)});
+const dat=async(db,k,v)=>{const d=await mo(db);await new Promise(ok=>{const t=d.transaction('k','readwrite');v==null?t.objectStore('k').delete(k):t.objectStore('k').put(v,k);t.oncomplete=ok;t.onerror=ok});d.close()};
+const lay=async(db,k)=>{const d=await mo(db);const v=await new Promise(ok=>{const t=d.transaction('k').objectStore('k').get(k);t.onsuccess=()=>ok(t.result);t.onerror=()=>ok(null)});d.close();return v};
+const giai=async(k,buf)=>crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12));
+const khoa=raw=>crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
+// xoá khoá của MỌI dự án trên miền này (CSDL *_khoa có kho 'k') + báo các service worker
+async function xoaHet(){
+  let ds=[];try{ds=(await indexedDB.databases()).map(x=>x.name).filter(n=>/_khoa$/.test(n||''))}catch(e){}
+  const ghi=await lay(TC,'ds').catch(()=>null);if(ghi)ghi.forEach(x=>{if(!ds.includes(x.db))ds.push(x.db)});if(!ds.includes(TC))ds.push(TC);
+  for(const n of ds){try{const d=await new Promise((ok,loi)=>{const r=indexedDB.open(n);r.onsuccess=()=>ok(r.result);r.onerror=()=>loi(r.error)});
+    if(d.objectStoreNames.contains('k'))await new Promise(ok=>{const t=d.transaction('k','readwrite'),s=t.objectStore('k');['noi_dung','nho','the','ds','ten'].forEach(k=>s.delete(k));t.oncomplete=ok;t.onerror=ok});d.close()}catch(e){}}
+  try{sessionStorage.clear()}catch(e){}
+  try{for(const r of await navigator.serviceWorker.getRegistrations())[r.active,r.waiting,r.installing].forEach(w=>w&&w.postMessage('dang_xuat'))}catch(e){}
+}
+async function hienThe(ten,kThe,ds){
+  $('dn').hidden=true;$('ds').hidden=false;$('ten').textContent=ten;const L=$('luoi');L.textContent='';
+  const goc=new Uint8Array(await (await fetch('du_an.json',{cache:'no-cache'})).json().then(j=>b64(j.c)));
+  const tat=JSON.parse(dec.decode(await giai(kThe,goc)));let n=0;
+  for(const x of ds){const e=tat.find(y=>y.ma===x.ma);if(!e)continue;let T;try{T=JSON.parse(dec.decode(await giai(x.k,b64(e.c))))}catch(er){continue}
+    const a=document.createElement('article');a.className='the';
+    a.innerHTML='<div class="anh"><img alt=""></div><div class="chu"><h2></h2><div class="noi"></div><p></p><div class="cuoi"><span class="ngay"></span><a class="nut">Mở dự án</a></div></div>';
+    a.querySelector('h2').textContent=T.ten;a.querySelector('.noi').textContent=T.dia_diem;a.querySelector('p').textContent=T.mo_ta;a.querySelector('.ngay').textContent=T.ngay;
+    const nut=a.querySelector('.nut');nut.href=T.url;nut.addEventListener('click',()=>{try{sessionStorage.setItem(T.phien,'1')}catch(er){}});
+    L.appendChild(a);n++;
+    fetch(T.anh).then(r=>r.arrayBuffer()).then(b=>giai(x.k,new Uint8Array(b))).then(r=>{a.querySelector('img').src=URL.createObjectURL(new Blob([r],{type:'image/webp'}))}).catch(()=>{});
+  }
+  if(!n)L.innerHTML='<div class="trong">Tài khoản chưa được gán dự án nào.</div>';
+}
+// khôi phục phiên (Ghi nhớ, hoặc cùng thẻ trình duyệt)
+async function khoiPhuc(){
+  const ten=await lay(TC,'ten'),kThe=await lay(TC,'the'),ghi=await lay(TC,'ds'),nho=await lay(TC,'nho');
+  if(!ten||!kThe||!ghi)return false;if(!nho&&!sessionStorage.getItem(PH))return false;
+  const ds=[];for(const x of ghi){const k=await lay(x.db,'noi_dung');if(k){ds.push({ma:x.ma,k});if(nho)await dat(x.db,'nho',1);sessionStorage.setItem(x.phien,'1')}}
+  if(!ds.length)return false;await hienThe(ten,kThe,ds);return true;
+}
+(async()=>{
+  if(q.get('thoat')){await xoaHet();history.replaceState(null,'',location.pathname)}
+  else if(await khoiPhuc().catch(()=>false))return;
+  $('ds').hidden=true;$('dn').hidden=false;
+})();
+$('thoat').addEventListener('click',async ev=>{ev.preventDefault();await xoaHet();$('ds').hidden=true;$('dn').hidden=false;$('luoi').textContent='';history.replaceState(null,'',location.pathname)});
+$('f').onsubmit=async ev=>{ev.preventDefault();$('loi').textContent='';$('nut').disabled=true;$('nut').textContent='Đang kiểm tra…';
+  try{const K=await (await fetch('kho.json',{cache:'no-cache'})).json(),tk=$('tk').value.trim(),mk=$('mk').value;
+    const g=await crypto.subtle.importKey('raw',enc.encode(tk+':'+mk),'PBKDF2',false,['deriveKey']);let tai=null;
+    for(const b of K.b){const kek=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(b.s),iterations:K.n},g,{name:'AES-GCM',length:256},false,['decrypt']);
+      let raw;try{raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(b.i)},kek,b64(b.c))}catch(e){continue}
+      const ktk=await khoa(raw);tai=JSON.parse(dec.decode(await giai(ktk,b64(b.p))));break}
+    if(!tai){$('loi').textContent='Tài khoản hoặc mật khẩu không đúng.';return}
+    await xoaHet();
+    const nho=$('nho').checked,kThe=await khoa(b64(tai.the_du_an)),goc=new Uint8Array(b64((await (await fetch('du_an.json',{cache:'no-cache'})).json()).c));
+    const tat=JSON.parse(dec.decode(await giai(kThe,goc))),ds=[],ghi=[];
+    for(const x of tai.du_an){const k=await khoa(b64(x.khoa_noi_dung)),e=tat.find(y=>y.ma===x.ma);if(!e)continue;
+      const T=JSON.parse(dec.decode(await giai(k,b64(e.c))));
+      await dat(T.db,'noi_dung',k);await dat(T.db,'nho',nho?1:null);sessionStorage.setItem(T.phien,'1');ds.push({ma:x.ma,k});ghi.push({ma:x.ma,db:T.db,phien:T.phien})}
+    tai.du_an.forEach(x=>{x.khoa_noi_dung=''});tai.the_du_an='';
+    await dat(TC,'ten',tai.ten);await dat(TC,'the',kThe);await dat(TC,'ds',ghi);await dat(TC,'nho',nho?1:null);sessionStorage.setItem(PH,'1');$('mk').value='';
+    await hienThe(tai.ten,kThe,ds);
+  }catch(e){$('loi').textContent='Không đăng nhập được: '+(e&&e.message||e)}finally{$('nut').disabled=false;$('nut').textContent='Đăng nhập'}};
+})();
+</script></body></html>
